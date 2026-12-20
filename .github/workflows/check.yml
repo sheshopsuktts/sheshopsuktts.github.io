@@ -1,0 +1,23 @@
+name: Check drafts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask TikTok about sent drafts
+        env:
+          CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+        run: python3 tiktok.py check
+      - name: Save refreshed token
+        run: |
+          git config user.name "drafts-bot"
+          git config user.email "drafts-bot@users.noreply.github.com"
+          git add -A state 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Refresh token" && git pull --rebase && git push)
