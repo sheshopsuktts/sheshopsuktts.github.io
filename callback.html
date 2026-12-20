@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected – She Shops Drafts</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:680px;margin:48px auto;padding:0 20px;color:#222;line-height:1.6}
+h1{font-size:1.6rem}
+#code{display:block;word-break:break-all;background:#f4f4f4;padding:14px;border-radius:8px;font-family:ui-monospace,Consolas,monospace;margin:12px 0}
+button{background:#fe2c55;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer}
+.err{color:#b00020}
+</style>
+</head>
+<body>
+<h1 id="title">TikTok connected</h1>
+<p id="msg">Copy this one-time code and paste it into the <b>Authorise TikTok</b> step on GitHub. It only works once and expires in a few minutes.</p>
+<code id="code"></code>
+<button id="copy">Copy code</button>
+<script>
+const p = new URLSearchParams(location.search);
+const code = p.get('code');
+const err = p.get('error');
+if (code) {
+  document.getElementById('code').textContent = code;
+  document.getElementById('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(code); document.getElementById('copy').textContent = 'Copied'; } catch (e) {}
+  };
+} else {
+  document.getElementById('title').textContent = 'Not connected';
+  document.getElementById('msg').innerHTML = '<span class="err">TikTok did not return a code' + (err ? ' (' + err.replace(/[<>&]/g,'') + ')' : '') + '. Please try the connect link again.</span>';
+  document.getElementById('code').style.display = 'none';
+  document.getElementById('copy').style.display = 'none';
+}
+</script>
+</body>
+</html>
