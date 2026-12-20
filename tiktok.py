@@ -222,5 +222,21 @@ def cmd_send():
     log("Sent %d draft(s) this run." % sent)
 
 
+def cmd_check():
+    st = load_status()
+    token = access_token()
+    info = http_json("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,username",
+                     headers={"Authorization": "Bearer " + token})
+    log("Connected account:", json.dumps((info.get("data") or {}).get("user"), ensure_ascii=False), (info.get("error") or {}).get("code"))
+    for iid, s in sorted(st.items()):
+        pid = s.get("publish_id")
+        if not pid:
+            log(iid, s.get("state"), s.get("last_error", ""))
+            continue
+        res = http_json("https://open.tiktokapis.com/v2/post/publish/status/fetch/", {"publish_id": pid},
+                        headers={"Authorization": "Bearer " + token})
+        log(iid, "->", json.dumps(res, ensure_ascii=False)[:600])
+
+
 if __name__ == "__main__":
-    {"authorize": cmd_authorize, "ingest": cmd_ingest, "send": cmd_send}[sys.argv[1]]()
+    {"authorize": cmd_authorize, "ingest": cmd_ingest, "send": cmd_send, "check": cmd_check}[sys.argv[1]]()
