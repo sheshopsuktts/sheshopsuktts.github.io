@@ -1,0 +1,31 @@
+name: Authorise TikTok
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Paste the code shown on the TikTok connected page"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  authorise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hide the code in logs
+        run: echo "::add-mask::${{ github.event.inputs.code }}"
+      - name: Exchange code for tokens
+        env:
+          CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          CODE: ${{ github.event.inputs.code }}
+        run: python3 tiktok.py authorize
+      - name: Save encrypted token
+        run: |
+          git config user.name "drafts-bot"
+          git config user.email "drafts-bot@users.noreply.github.com"
+          git add state/token.enc
+          git commit -m "Save TikTok authorisation"
+          git push
