@@ -5,6 +5,8 @@
   "state": "sent"
  },
  "test-02": {
-  "state": "ready"
+  "at": 1797765617,
+  "publish_id": "p_inbox_url~v2.7721344309831845910",
+  "state": "sent"
  }
 }
